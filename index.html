@@ -51,7 +51,7 @@ section { padding-block: 5rem; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("login-bg.jpg") center 35% / cover no-repeat; }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(100deg, rgb(6 48 28 / .94) 0%, rgb(8 80 46 / .82) 45%, rgb(10 110 60 / .35) 100%); }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3rem; align-items: center; padding-block: 2rem 5rem; }
+.hero .wrap:not(.brandbar) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3rem; align-items: center; padding-block: 2rem 5rem; }
 .brandbar { display: flex; align-items: center; gap: .75rem; padding-block: 1.75rem 0; }
 .logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .7rem; background: rgb(255 255 255 / .16); }
 .brandbar strong { font: 700 1.125rem/1.1 var(--display); display: block; }
@@ -147,7 +147,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 svg.i { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (max-width: 900px) {
-  .hero .wrap, .split { grid-template-columns: minmax(0, 1fr); }
+  .hero .wrap:not(.brandbar), .split { grid-template-columns: minmax(0, 1fr); }
   .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
