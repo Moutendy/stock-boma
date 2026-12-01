@@ -61,6 +61,15 @@ section { padding-block: 5rem; }
 .hero .lead { color: rgb(255 255 255 / .88); margin-top: 1.25rem; }
 .hero .eyebrow { color: #9be7bf; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .8rem 1.4rem; border-radius: .625rem; font: 600 1rem var(--body); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgb(0 0 0 / .25); }
+.btn:focus-visible { outline: 3px solid #ffd36b; outline-offset: 3px; }
+.btn-gold { background: #ffd36b; color: #10301f; }
+.btn-white { background: #fff; color: var(--green-deep); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
+.actions small { color: rgb(255 255 255 / .8); font-size: .8125rem; }
+.cta-side { display: flex; flex-direction: column; gap: 1.25rem; align-items: flex-start; }
+.cta .url { font: .8125rem var(--mono); color: rgb(255 255 255 / .8); user-select: all; overflow-wrap: anywhere; }
 .chips span { padding: .375rem .75rem; border-radius: 999px; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .2); font-size: .8125rem; }
 
 /* App mock-up in the hero */
@@ -172,6 +181,10 @@ svg.i { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; strok
       <p class="lead">Stock-Boma suit chaque entrée et chaque sortie de marchandise, calcule votre vraie marge au coût moyen pondéré et vous dit si vous êtes assujetti à l’impôt sur les sociétés. En FCFA, dans votre navigateur, pour toute l’équipe.</p>
       <div class="chips">
         <span>Montants en FCFA</span><span>Alertes de stock bas</span><span>Factures en un clic</span><span>3 niveaux d’accès</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-gold" href="https://stock-boma.bwanga.net/" target="_blank" rel="noopener">Créer mon compte entreprise →</a>
+        <small>Inscription en ligne, sans installation.</small>
       </div>
     </div>
 
@@ -349,11 +362,15 @@ svg.i { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; strok
       <h2>Arrêtez de deviner ce qu’il reste en rayon.</h2>
       <p>Inscrivez votre entreprise sur Stock-Boma et enregistrez votre premier mouvement de stock aujourd’hui.</p>
     </div>
+    <div class="cta-side">
     <ol>
-      <li>Ouvrez Stock-Boma</li>
+      <li>Ouvrez <a href="https://stock-boma.bwanga.net/" target="_blank" rel="noopener" style="color:#ffd36b">stock-boma.bwanga.net</a></li>
       <li>Cliquez sur « Inscrire mon entreprise »</li>
       <li>Ajoutez vos premiers produits</li>
     </ol>
+    <a class="btn btn-white" href="https://stock-boma.bwanga.net/" target="_blank" rel="noopener">Créer mon compte →</a>
+    <span class="url">https://stock-boma.bwanga.net/</span>
+    </div>
   </div>
 </section>
 
