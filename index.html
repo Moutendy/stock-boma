@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stock-Boma : gestion de stock, rentabilité, fiscalité et paie pour les commerces, en FCFA.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Stock-Boma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a photo-led hero, then alternating bands — modules grid, a worked
+   weighted-average-cost ledger, roles matrix, steps — closing on a green CTA band. */
+:root {
+  --bg: #f6f8f5;
+  --surface: #ffffff;
+  --fg: #12201a;
+  --muted: #56655d;
+  --line: #dde5df;
+  --green: #009a5c;
+  --green-deep: #0b5a36;
+  --green-soft: #e3f3ea;
+  --gold: #c99a2e;
+  --on-green: #ffffff;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1612; --surface: #15211b; --fg: #e7efe9; --muted: #9aaba1; --line: #24342b;
+  --green: #2cc47f; --green-deep: #0f6b40; --green-soft: #173527; --gold: #e2b955; --on-green: #ffffff; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1612; --surface: #15211b; --fg: #e7efe9; --muted: #9aaba1; --line: #24342b;
+  --green: #2cc47f; --green-deep: #0f6b40; --green-soft: #173527; --gold: #e2b955; --on-green: #ffffff; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.6 var(--body); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font: 600 .75rem/1 var(--body); text-transform: uppercase; letter-spacing: .12em; color: var(--green); }
+.lead { font-size: 1.125rem; color: var(--muted); max-width: 38rem; }
+section { padding-block: 5rem; }
+.head { display: flex; flex-direction: column; gap: .875rem; margin-bottom: 2.5rem; }
+.head h2 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 800; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Hero */
+.hero { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #0b3d26; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("login-bg.jpg") center 35% / cover no-repeat; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(100deg, rgb(6 48 28 / .94) 0%, rgb(8 80 46 / .82) 45%, rgb(10 110 60 / .35) 100%); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3rem; align-items: center; padding-block: 2rem 5rem; }
+.brandbar { display: flex; align-items: center; gap: .75rem; padding-block: 1.75rem 0; }
+.logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .7rem; background: rgb(255 255 255 / .16); }
+.brandbar strong { font: 700 1.125rem/1.1 var(--display); display: block; }
+.brandbar span { font-size: .8rem; opacity: .8; }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4.25rem); font-weight: 800; margin-top: 1.25rem; }
+.hero h1 em { font-style: normal; color: #ffd36b; }
+.hero .lead { color: rgb(255 255 255 / .88); margin-top: 1.25rem; }
+.hero .eyebrow { color: #9be7bf; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+.chips span { padding: .375rem .75rem; border-radius: 999px; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .2); font-size: .8125rem; }
+
+/* App mock-up in the hero */
+.mock { background: var(--surface); color: var(--fg); border-radius: 1rem; box-shadow: 0 30px 70px rgb(0 0 0 / .4); overflow: hidden; font-size: .78rem; min-width: 0; }
+.mock-top { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.mock-top strong { font: 700 .95rem var(--display); }
+.pill { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .5rem; border-radius: 999px; font-size: .7rem; font-weight: 600; }
+.pill.ok { background: var(--green-soft); color: var(--green); }
+.pill.warn { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.alert { margin: .75rem 1rem 0; padding: .5rem .75rem; border-radius: .5rem; background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--fg); }
+.mock-table { overflow-x: auto; padding: .5rem 1rem 1rem; }
+.mock table { width: 100%; border-collapse: collapse; }
+.mock th { text-align: left; font-weight: 500; color: var(--muted); padding: .5rem .25rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.mock td { padding: .55rem .25rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.mock td small { display: block; font-family: var(--mono); color: var(--muted); font-size: .66rem; }
+.mock .r { text-align: right; }
+
+/* Modules */
+.modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.module { display: flex; flex-direction: column; gap: .625rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: .875rem; }
+.module .ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .625rem; background: var(--green-soft); color: var(--green); }
+.module h3 { font-size: 1.15rem; font-weight: 700; }
+.module p { color: var(--muted); font-size: .9375rem; }
+.module ul { margin: .25rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .875rem; display: grid; gap: .2rem; }
+
+/* CMUP ledger */
+.band { background: var(--surface); border-block: 1px solid var(--line); }
+.split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 3rem; align-items: start; }
+.ledger { border: 1px solid var(--line); border-radius: .875rem; overflow: hidden; background: var(--bg); min-width: 0; }
+.ledger-scroll { overflow-x: auto; }
+.ledger table { width: 100%; border-collapse: collapse; font: .875rem/1.4 var(--mono); }
+.ledger th { text-align: left; font: 600 .7rem var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: .75rem 1rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ledger td { padding: .75rem 1rem; border-bottom: 1px dashed var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ledger td.r, .ledger th.r { text-align: right; }
+.ledger tr.total td { border-bottom: 0; background: var(--green-soft); color: var(--fg); font-weight: 500; }
+.ledger .tag { font: 600 .7rem var(--body); padding: .15rem .45rem; border-radius: .3rem; }
+.tag.in { background: var(--green-soft); color: var(--green); }
+.tag.out { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.result { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+.result div { background: var(--surface); padding: 1rem; }
+.result span { display: block; font-size: .75rem; color: var(--muted); }
+.result strong { font: 700 1.25rem var(--display); font-variant-numeric: tabular-nums; }
+.result .gain strong { color: var(--green); }
+.formula { margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 3px solid var(--green); background: var(--bg); font: .875rem/1.6 var(--mono); color: var(--fg); border-radius: 0 .5rem .5rem 0; overflow-x: auto; }
+
+/* Roles */
+.roles-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: .875rem; background: var(--surface); }
+.roles { width: 100%; border-collapse: collapse; min-width: 34rem; }
+.roles th, .roles td { padding: .9rem 1rem; border-bottom: 1px solid var(--line); text-align: left; font-size: .9375rem; }
+.roles thead th { font-family: var(--display); font-size: 1rem; }
+.roles thead th small { display: block; font: 400 .78rem var(--body); color: var(--muted); }
+.roles td.c, .roles th.c { text-align: center; }
+.roles tr:last-child td { border-bottom: 0; }
+.yes { color: var(--green); font-weight: 700; }
+.no { color: var(--muted); opacity: .6; }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: step; }
+.step { position: relative; padding: 1.5rem 1.25rem; border-top: 3px solid var(--green); background: var(--surface); border-radius: 0 0 .75rem .75rem; }
+.step::before { counter-increment: step; content: counter(step); font: 800 2.25rem/1 var(--display); color: var(--green); display: block; margin-bottom: .75rem; }
+.step h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .375rem; }
+.step p { font-size: .9rem; color: var(--muted); }
+
+/* Trust */
+.trust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2.5rem; }
+.trust div { display: flex; gap: 1rem; align-items: flex-start; }
+.trust .ico { flex-shrink: 0; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+.trust h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .25rem; }
+.trust p { color: var(--muted); font-size: .9375rem; }
+
+/* Audience */
+.audience { display: flex; flex-wrap: wrap; gap: .625rem; }
+.audience span { padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 500; }
+
+/* CTA */
+.cta { background: var(--green-deep); color: #fff; }
+.cta .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; }
+.cta h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; max-width: 34rem; }
+.cta p { margin-top: .75rem; color: rgb(255 255 255 / .85); max-width: 34rem; }
+.cta ol { margin: 0; padding-left: 1.25rem; display: grid; gap: .375rem; color: rgb(255 255 255 / .92); }
+footer { padding-block: 2rem; color: var(--muted); font-size: .8125rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+
+svg.i { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 900px) {
+  .hero .wrap, .split { grid-template-columns: minmax(0, 1fr); }
+  .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  section { padding-block: 3.5rem; }
+  .modules, .steps, .trust { grid-template-columns: minmax(0, 1fr); }
+  .result { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap brandbar">
+    <span class="logo"><svg class="i" viewBox="0 0 24 24" style="color:#ffd36b"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
+    <div><strong>Stock-Boma</strong><span>Gestion de stock</span></div>
+  </div>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Stock · Ventes · Fiscalité · Paie</p>
+      <h1>Votre stock, vos marges et vos impôts, <em>enfin au même endroit.</em></h1>
+      <p class="lead">Stock-Boma suit chaque entrée et chaque sortie de marchandise, calcule votre vraie marge au coût moyen pondéré et vous dit si vous êtes assujetti à l’impôt sur les sociétés. En FCFA, dans votre navigateur, pour toute l’équipe.</p>
+      <div class="chips">
+        <span>Montants en FCFA</span><span>Alertes de stock bas</span><span>Factures en un clic</span><span>3 niveaux d’accès</span>
+      </div>
+    </div>
+
+    <figure class="mock" aria-label="Aperçu de l’écran Produits">
+      <div class="mock-top"><strong>Produits</strong><span class="pill ok">8 produits</span></div>
+      <p class="alert"><b>2 produits</b> sous le stock minimum.</p>
+      <div class="mock-table">
+        <table>
+          <thead><tr><th>Produit</th><th class="r">Prix HT</th><th class="r">TVA</th><th class="r">Stock</th></tr></thead>
+          <tbody class="num">
+            <tr><td>Clavier mécanique<small>CLV-001</small></td><td class="r">29 500 FCFA</td><td class="r">18 %</td><td class="r"><b>17</b></td></tr>
+            <tr><td>Écran 27 pouces<small>ECR-027</small></td><td class="r">104 950 FCFA</td><td class="r">18 %</td><td class="r"><b>5</b></td></tr>
+            <tr><td>Souris sans fil<small>SRS-002</small></td><td class="r">7 850 FCFA</td><td class="r">18 %</td><td class="r"><span class="pill warn">7 / min 10</span></td></tr>
+            <tr><td>Webcam HD<small>WCM-HD1</small></td><td class="r">14 450 FCFA</td><td class="r">18 %</td><td class="r"><span class="pill warn">2 / min 5</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Ce que fait Stock-Boma</p>
+        <h2>Tout le cycle de la marchandise, de la réception à la déclaration.</h2>
+        <p class="lead">Fini le cahier de stock, les fichiers Excel qui divergent et les marges calculées « à peu près ». Chaque module s’appuie sur les mêmes mouvements de stock, saisis une seule fois.</p>
+      </div>
+      <div class="modules">
+        <article class="module">
+          <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+          <h3>Catalogue produits</h3>
+          <p>Vos articles classés par catégorie, avec code, prix HT, taux de TVA et prix TTC calculé.</p>
+          <ul><li>Stock minimum par produit</li><li>Alerte dès qu’un article passe sous le seuil</li></ul>
+        </article>
+        <article class="module">
+          <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg></span>
+          <h3>Entrées et sorties</h3>
+          <p>Réceptions fournisseur et ventes enregistrées en quelques secondes. Le stock se met à jour tout seul.</p>
+          <ul><li>Chaque mouvement indique qui l’a saisi</li><li>Facture générée à partir d’une sortie</li></ul>
+        </article>
+        <article class="module">
+          <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
+          <h3>Rentabilité</h3>
+          <p>Chiffre d’affaires, coût des ventes et bénéfice, par produit, calculés au coût moyen unitaire pondéré.</p>
+          <ul><li>Le prix d’achat réel, pas une estimation</li><li>Les produits qui rapportent, et les autres</li></ul>
+        </article>
+        <article class="module">
+          <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-7 10 7z"/></svg></span>
+          <h3>Fiscalité</h3>
+          <p>Chiffre d’affaires par période et calcul de l’impôt sur les sociétés : 30 % du CA annuel, dû à partir de 10 000 000 FCFA.</p>
+          <ul><li>Jauge du seuil d’assujettissement</li><li>Taux de taxe paramétrables</li></ul>
+        </article>
+        <article class="module">
+          <span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+          <h3>Paie</h3>
+          <p>À partir du salaire brut : assurances salariales, salaire net et coût employeur de chaque employé.</p>
+          <ul><li>Assurances (ex. CNSS salarié)</li><li>Charges patronales (ex. CNSS employeur)</li></ul>
+        </article>
+        <article class="module">
+          <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
+          <h3>Équipe et traçabilité</h3>
+          <p>Ajoutez vos employés, donnez à chacun un rôle et retrouvez dans le journal d’activité qui a fait quoi, et quand.</p>
+          <ul><li>Réinitialisation de mot de passe par l’admin</li><li>Documents légaux de l’entreprise archivés</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <div class="head">
+        <p class="eyebrow">Votre vraie marge</p>
+        <h2>Le coût moyen pondéré, calculé à chaque réception.</h2>
+        <p class="lead">Quand le prix d’achat change d’une livraison à l’autre, Stock-Boma recalcule automatiquement le coût moyen de l’article. Vos ventes sont comparées à ce que la marchandise vous a réellement coûté.</p>
+        <div class="formula">CMUP = (stock × ancien coût + quantité reçue × prix d’achat)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;÷ (stock + quantité reçue)</div>
+      </div>
+      <div class="ledger" aria-label="Exemple de calcul pour un clavier mécanique">
+        <div class="ledger-scroll">
+          <table>
+            <thead><tr><th>Mouvement</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Coût moyen</th></tr></thead>
+            <tbody>
+              <tr><td>Stock initial</td><td class="r">10</td><td class="r">20 000</td><td class="r">20 000</td></tr>
+              <tr><td><span class="tag in">Entrée</span> fournisseur</td><td class="r">+5</td><td class="r">26 000</td><td class="r">22 000</td></tr>
+              <tr><td><span class="tag out">Sortie</span> vente</td><td class="r">−4</td><td class="r">29 500</td><td class="r">22 000</td></tr>
+              <tr class="total"><td>Stock restant</td><td class="r">11</td><td class="r"></td><td class="r">22 000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="result">
+          <div><span>Chiffre d’affaires</span><strong>118 000</strong></div>
+          <div><span>Coût des ventes</span><strong>88 000</strong></div>
+          <div class="gain"><span>Bénéfice</span><strong>30 000 FCFA</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Chacun son rôle</p>
+        <h2>Toute l’équipe dans l’outil, sans donner les clés à tout le monde.</h2>
+        <p class="lead">Trois rôles prêts à l’emploi. Le vendeur enregistre ses ventes, le comptable consulte les chiffres, et seul l’administrateur supprime des produits ou gère le personnel.</p>
+      </div>
+      <div class="roles-scroll">
+        <table class="roles">
+          <thead>
+            <tr><th>Ce que l’on peut faire</th><th class="c">Administrateur<small>gérant, propriétaire</small></th><th class="c">Gestionnaire<small>magasinier, vendeur</small></th><th class="c">Lecteur<small>comptable, associé</small></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Consulter produits, mouvements et rentabilité</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+            <tr><td>Créer et modifier produits et catégories</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c no">—</td></tr>
+            <tr><td>Enregistrer les entrées et sorties de stock</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c no">—</td></tr>
+            <tr><td>Supprimer des produits</td><td class="c yes">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+            <tr><td>Gérer les employés, la paie et la fiscalité</td><td class="c yes">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+            <tr><td>Consulter le journal d’activité</td><td class="c yes">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Démarrer</p>
+        <h2>Opérationnel en une après-midi.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Inscrivez votre entreprise</h3><p>Créez votre compte administrateur et l’espace de votre entreprise depuis la page de connexion.</p></div>
+        <div class="step"><h3>Ajoutez votre équipe</h3><p>Un compte par employé, avec son rôle et un mot de passe temporaire à changer à la première connexion.</p></div>
+        <div class="step"><h3>Saisissez votre catalogue</h3><p>Catégories, produits, prix, TVA et stock minimum. Puis votre stock de départ.</p></div>
+        <div class="step"><h3>Pilotez au quotidien</h3><p>Entrées, ventes, factures : la rentabilité et la fiscalité se calculent toutes seules.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Confiance</p>
+        <h2>Vos données restent les vôtres.</h2>
+      </div>
+      <div class="trust">
+        <div><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><h3>Connexion sécurisée</h3><p>Authentification centralisée, mots de passe jamais stockés dans l’application et rôles vérifiés à chaque requête.</p></div></div>
+        <div><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <div><h3>Un espace par entreprise</h3><p>Chaque entreprise ne voit que ses produits, ses mouvements, ses employés et son propre journal d’activité.</p></div></div>
+        <div><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+          <div><h3>Historique complet</h3><p>Créations, modifications, suppressions : chaque action est enregistrée avec son auteur, sa date et son résultat.</p></div></div>
+        <div><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13 3 3 0 0 0 6 19z"/></svg></span>
+          <div><h3>Documents archivés</h3><p>Les documents légaux de l’entreprise sont rangés sur un stockage dédié, retrouvables à tout moment.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Pour qui</p>
+        <h2>Pensé pour les commerces qui vendent de la marchandise.</h2>
+      </div>
+      <div class="audience">
+        <span>Boutiques et superettes</span><span>Quincailleries</span><span>Grossistes et distributeurs</span><span>Matériel informatique</span><span>Pharmacies et parapharmacies</span><span>Pièces détachées</span><span>Cosmétiques</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="cta">
+  <div class="wrap">
+    <div>
+      <h2>Arrêtez de deviner ce qu’il reste en rayon.</h2>
+      <p>Inscrivez votre entreprise sur Stock-Boma et enregistrez votre premier mouvement de stock aujourd’hui.</p>
+    </div>
+    <ol>
+      <li>Ouvrez Stock-Boma</li>
+      <li>Cliquez sur « Inscrire mon entreprise »</li>
+      <li>Ajoutez vos premiers produits</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span>© 2026 Stock-Boma · Gestion de stock</span><span>Montants exprimés en francs CFA (FCFA)</span></div>
+</footer>
+</body>
+</html>
